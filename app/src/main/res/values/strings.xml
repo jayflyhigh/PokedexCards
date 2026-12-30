@@ -24,4 +24,6 @@
   <string name="def">DEF</string>
   <string name="spd">SPD</string>
   <string name="exp">EXP</string>
+  <string name="collector_back">Back to cards</string>
+  <string name="collector_stats">Generated card stats</string>
 </resources>

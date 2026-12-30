@@ -28,6 +28,8 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedDispatcherOwner
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatImageView
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
 import androidx.databinding.BindingAdapter
 import androidx.palette.graphics.Palette
 import com.bumptech.glide.Glide
@@ -38,6 +40,7 @@ import com.bumptech.glide.request.target.Target
 import com.google.android.material.card.MaterialCardView
 import com.skydoves.androidribbon.RibbonRecyclerView
 import com.skydoves.androidribbon.ribbonView
+import com.skydoves.pokedex.R
 import com.skydoves.pokedex.core.model.PokemonInfo
 import com.skydoves.pokedex.utils.PokemonTypeUtils
 import com.skydoves.pokedex.utils.SpacesItemDecoration
@@ -147,6 +150,53 @@ object ViewBinding {
   }
 
   @JvmStatic
+  @BindingAdapter("collectorArtwork", "collectorFrame")
+  fun bindCollectorArtwork(view: AppCompatImageView, url: String?, frame: View) {
+    // Reset recycled card frames before Glide returns the next entry's image.
+    frame.setBackgroundResource(R.drawable.collector_artwork)
+    Glide.with(view)
+      .load(url)
+      .fitCenter()
+      .disallowHardwareConfig()
+      .listener(
+        object : RequestListener<Drawable> {
+          override fun onLoadFailed(
+            e: GlideException?,
+            model: Any?,
+            target: Target<Drawable>,
+            isFirstResource: Boolean,
+          ): Boolean = false
+
+          override fun onResourceReady(
+            resource: Drawable,
+            model: Any,
+            target: Target<Drawable>?,
+            dataSource: DataSource,
+            isFirstResource: Boolean,
+          ): Boolean {
+            val bitmap = (resource as? BitmapDrawable)?.bitmap ?: return false
+            val dark = ContextCompat.getColor(frame.context, R.color.collector_artwork_dark)
+            // Use a small sampling area and keep the gradient behind the artwork.
+            val palette = Palette.from(bitmap).resizeBitmapArea(4096).generate()
+            val accent = palette.getVibrantColor(palette.getDominantColor(dark))
+            val density = frame.resources.displayMetrics.density
+            frame.background = GradientDrawable(
+              GradientDrawable.Orientation.TL_BR,
+              intArrayOf(ColorUtils.blendARGB(accent, dark, 0.42f), dark),
+            ).apply {
+              cornerRadius = 7f * density
+              setStroke(
+                density.toInt().coerceAtLeast(1),
+                ContextCompat.getColor(frame.context, R.color.collector_border),
+              )
+            }
+            return false
+          }
+        },
+      ).into(view)
+  }
+
+  @JvmStatic
   @BindingAdapter("gone")
   fun bindGone(view: View, shouldBeGone: Boolean) {
     view.visibility = if (shouldBeGone) {
@@ -172,14 +222,17 @@ object ViewBinding {
   fun bindPokemonTypes(recyclerView: RibbonRecyclerView, types: List<PokemonInfo.TypeResponse>?) {
     types.whatIfNotNullOrEmpty {
       recyclerView.clear()
+      if (recyclerView.itemDecorationCount == 0) {
+        recyclerView.addItemDecoration(SpacesItemDecoration())
+      }
       for (type in it) {
         with(recyclerView) {
           addRibbon(
             ribbonView(context) {
               setText(type.type.name)
               setTextColor(Color.WHITE)
-              setPaddingLeft(84f)
-              setPaddingRight(84f)
+              setPaddingLeft(32f)
+              setPaddingRight(32f)
               setPaddingTop(2f)
               setPaddingBottom(10f)
               setTextSize(16f)
@@ -193,7 +246,6 @@ object ViewBinding {
               gravity = Gravity.CENTER
             },
           )
-          addItemDecoration(SpacesItemDecoration())
         }
       }
     }

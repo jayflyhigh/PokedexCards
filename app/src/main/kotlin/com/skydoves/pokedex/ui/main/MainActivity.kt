@@ -19,6 +19,9 @@ package com.skydoves.pokedex.ui.main
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.annotation.VisibleForTesting
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import com.skydoves.bindables.BindingActivity
 import com.skydoves.pokedex.R
 import com.skydoves.pokedex.databinding.ActivityMainBinding
@@ -34,6 +37,19 @@ class MainActivity : BindingActivity<ActivityMainBinding>(R.layout.activity_main
   override fun onCreate(savedInstanceState: Bundle?) {
     onTransformationStartContainer()
     super.onCreate(savedInstanceState)
+    WindowCompat.setDecorFitsSystemWindows(window, false)
+    WindowCompat.getInsetsController(window, binding.root).apply {
+      isAppearanceLightStatusBars = false
+      isAppearanceLightNavigationBars = false
+    }
+    ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+      val bars = insets.getInsets(
+        WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+      )
+      view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+      insets
+    }
+    ViewCompat.requestApplyInsets(binding.root)
     binding {
       adapter = PokemonAdapter()
       vm = viewModel

@@ -48,4 +48,10 @@
   <color name="grass">#007C42</color>
   <color name="ground">#AD7235</color>
   <color name="md_blue_200">#0091EA</color>
+  <color name="collector_background">#101318</color>
+  <color name="collector_card">#242B35</color>
+  <color name="collector_border">#BDA475</color>
+  <color name="collector_ink">#F5F1E8</color>
+  <color name="collector_muted">#C7BAA3</color>
+  <color name="collector_artwork_dark">#171D27</color>
 </resources>

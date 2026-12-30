@@ -35,5 +35,10 @@ data class Pokemon(
     return "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/" +
       "pokemon/other/official-artwork/$index.png"
   }
-  fun name(): String = name.replaceFirstChar { it.uppercase() }
+  fun getCollectorNumber(): String {
+    val id = url.trimEnd('/').substringAfterLast('/').toIntOrNull()
+    return if (id != null) "#" + id.toString().padStart(3, '0') else "—"
+  }
+
+  fun name(): String = name.replace('-', ' ').replaceFirstChar { it.uppercase() }
 }
