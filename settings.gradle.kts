@@ -64,7 +64,7 @@ plugins {
 
 android {
   minSdk = 23
-  compileSdk = 36
+  compileSdk = 37
 }
 
 dependencyResolutionManagement {
